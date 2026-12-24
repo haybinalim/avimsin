@@ -24,8 +24,11 @@ def open_chain(chain: str):
     raise ValueError(f"Bilinmeyen zincir: {chain!r} (bilinenler: {', '.join(CHAIN_CHOICES)})")
 
 
-def attach_tx_cache(client, db_path: str) -> None:
-    """Adaptör işlem önbelleği destekliyorsa (Solana) DB dosyasına bağlar; EVM'de no-op."""
+def attach_tx_cache(client, db_path: str | None) -> None:
+    """Adaptör destekliyorsa (Solana) işlem önbelleği bağlar; EVM'de no-op.
+
+    ``db_path`` verilirse kalıcı (SQLite), None ise bellekte ve sınırlı (izleyici).
+    """
     attach = getattr(client, "attach_tx_cache", None)
     if attach is not None:
         attach(db_path)

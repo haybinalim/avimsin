@@ -61,7 +61,7 @@ cüzdan adresiyle çalışan nadir kurulumlar bu yüzden kaçabilir.
   yoksa filter UYARI basar (yanlış ATA ya da pencere belirtisi). `getFirstAvailableBlock`'tan
   eski işlemler aranmaz.
 - `getTransaction` sonucu (yalnız gereken alanlar) aynı SQLite'ta `sol_tx_cache` tablosunda
-  önbelleğe alınır; score, filter'ın indirdiğini yeniden indirmez. Filter önbellek için ayrı
+  önbelleğe alınır (scan/filter/score; satırlar silinmez); score, filter'ın indirdiğini yeniden indirmez. Filter önbellek için ayrı
   bağlantı kullandığından pencere kaydını erken commit eder; çalışma hata verirse eski pencere geri yazılır.
   Bilinen sınır: süreç SIGKILL ile öldürülürse (geri yazma çalışamaz) yeni pencere kayıtlı kalabilir;
   `avimsin-filter`'ı yeniden çalıştırın.
@@ -99,7 +99,8 @@ dayanır; eksik pencerede skorlar da eksik veriyle hesaplanmıştır. `avimsin-s
 
 **Solana izleme (varsayılan: cüzdan bazlı).** Her tur her smart wallet için
 `getSignaturesForAddress(until=<son imza>)` çağrılır; yalnız yeni imzaların işlemleri açılır
-(`sol_tx_cache` kullanılır). Cüzdanın sahibi olduğu token bakiyesi artan (post − pre > 0) HER mint
+(son 5000 işlem bellekte tutulur, veritabanına yazılmaz: hata alan cüzdan yeniden taranınca ya da
+aynı işlemde iki smart wallet olunca işlem yeniden indirilmez; yeniden başlatmada boşalır). Cüzdanın sahibi olduğu token bakiyesi artan (post − pre > 0) HER mint
 giriştir; coins tablosunda olması gerekmez, yani taranmamış yeni coinler de görülür. `meta.err`
 olan işlemler ile wSOL/USDC/USDT (`WATCH_IGNORED_MINTS`) sayılmaz. Cursor cüzdan başınadır
 (`watch_wallet_cursor`); ilk görülen cüzdanda geriye dönük tarama yoktur (cursor en yeni imzaya

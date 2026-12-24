@@ -67,6 +67,6 @@ class ChainStreaming(Protocol):
         """Gönderen gerçek bir alım kaynağı mı (Solana: eğri dışı PDA)? Yoksa süzme yok."""
         ...
 
-    def attach_tx_cache(self, path: str) -> None:
-        """İşlem önbelleğini SQLite dosyasına bağlar."""
+    def attach_tx_cache(self, path: str | None) -> None:
+        """İşlem önbelleği bağlar: ``path`` SQLite dosyası; None ise bellekte, sınırlı."""
         ...
