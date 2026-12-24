@@ -10,6 +10,7 @@ import httpx
 import pytest
 
 from avimsin import discover
+from avimsin.config import Settings
 from avimsin.discover import (
     Pair,
     RateLimiter,
@@ -25,6 +26,8 @@ from avimsin.storage.db import connect, save_coin
 FIX = Path(__file__).parent / "fixtures"
 NOW = datetime(2026, 11, 10, tzinfo=timezone.utc)
 SOL = "So11111111111111111111111111111111111111112"
+# Zincirde doğrulanmış gerçek adres; config'ten okunmaz.
+USDT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
 RULES = Rules(
     min_age_days=3, max_age_days=30, min_mcap_usd=1_000_000,
     min_liquidity_usd=100_000, min_volume_24h_usd=250_000,
@@ -101,6 +104,13 @@ def test_rule_boundaries(field, passing, failing):
 
 def test_ignored_mint_excluded():
     assert evaluate(good_pair(mint=SOL), RULES, NOW)[0] is False
+
+
+def test_usdt_excluded_with_default_settings(monkeypatch):
+    monkeypatch.setattr(discover, "settings", Settings())
+    rules = Rules.from_settings()
+    assert evaluate(good_pair(), rules, NOW)[0] is True  # aynı metriklerle başka mint geçer
+    assert evaluate(good_pair(mint=USDT), rules, NOW) == (False, "yok sayılan mint (stable/wSOL)")
 
 
 def test_missing_mcap_fails():

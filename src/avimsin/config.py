@@ -61,7 +61,7 @@ class Settings:
     watch_ignored_mints: tuple[str, ...] = (
         "So11111111111111111111111111111111111111112",
         "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "Es9vMFrajbaCrUKu4KQPGcxwmWzQ2C26b2t3eG1wK8kq",
+        "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
     )
     # filter/score'un kalıcı analiz penceresi uzunluğu (saniye); blok/slot sayısına
     # filters/chains.py BLOCK_INTERVAL_SECONDS ile çevrilir.
