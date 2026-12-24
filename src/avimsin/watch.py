@@ -36,7 +36,7 @@ def main() -> None:
     try:
         telegram = TelegramClient()
         with open_chain(args.chain) as client:
-            attach_tx_cache(client, args.db)  # Solana: getTransaction önbelleği (EVM'de no-op)
+            attach_tx_cache(client, None)  # bellekte: sürekli çalışan izleyici DB'yi büyütmesin
             if args.once:
                 sent = watch_loop(
                     client, conn, client, once=True, telegram=telegram, chain=args.chain

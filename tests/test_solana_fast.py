@@ -322,6 +322,28 @@ def test_score_reuses_cache_and_never_writes_window(tmp_path, monkeypatch) -> No
         assert conn.execute("SELECT * FROM analysis_windows").fetchall() == window_before
 
 
+def test_scan_and_score_write_persistent_cache(tmp_path, monkeypatch) -> None:
+    def cached() -> int:
+        with sqlite3.connect(path) as conn:
+            return conn.execute("SELECT COUNT(*) FROM sol_tx_cache").fetchone()[0]
+
+    chain, wallets, _ = wallet_world()
+    path = tmp_path / "t.sqlite"
+    adapter = make_adapter(chain)
+    monkeypatch.setattr(scan_cli, "open_chain", lambda c: nullcontext(adapter))
+    run_cli(
+        monkeypatch, scan_cli, path, MINT, "--chain", "solana", "--from-block", "100", "--count", "3"
+    )
+    assert cached() == chain.count("getTransaction") > 0
+    run_filter(monkeypatch, path, chain)
+    with sqlite3.connect(path) as conn:
+        conn.execute("DELETE FROM sol_tx_cache")  # score'un kendi yazdığı görülsün
+    before = chain.count("getTransaction")
+    monkeypatch.setattr(score_cli, "open_chain", lambda c: nullcontext(make_adapter(chain)))
+    run_cli(monkeypatch, score_cli, path, MINT, "--chain", "solana")
+    assert cached() == chain.count("getTransaction") - before > 0
+
+
 def test_tx_cache_second_run_makes_no_get_transaction(tmp_path) -> None:
     chain, wallets, _ = wallet_world()
     path = str(tmp_path / "c.sqlite")

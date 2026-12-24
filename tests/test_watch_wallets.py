@@ -8,7 +8,7 @@ import itertools
 import pytest
 
 from avimsin.alerts import watcher as watcher_mod
-from avimsin.config import settings as base_settings
+from avimsin.config import Settings, settings as base_settings
 from avimsin.alerts.watcher import WatchRpcError, format_signal, watch_loop
 from avimsin.chains.solana import SolanaAdapter, SolanaClient
 from avimsin.storage.db import connect, save_coin, save_purchase, save_verdict
@@ -19,6 +19,8 @@ NEW = "N" * 44  # coins'te OLMAYAN yeni mint
 SRC = "P" * 44
 WSOL = "So11111111111111111111111111111111111111112"
 USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+# Zincirde doğrulanmış gerçek adres; config'ten okunmaz, yoksa oradaki yazım hatası yakalanmaz.
+USDT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
 WALLETS = ["W" * 44, "X" * 44, "Y" * 44]
 
 
@@ -112,6 +114,26 @@ def test_stable_inflows_not_counted() -> None:
     chain.transactions["a"] = inflow_tx(WSOL, w)
     chain.transactions["b"] = inflow_tx(USDC, w)
     run(chain, conn)
+    assert conn.execute("SELECT COUNT(*) FROM watch_inflows").fetchone()[0] == 0
+
+
+def test_usdt_inflow_ignored_with_default_settings(monkeypatch) -> None:
+    defaults = dataclasses.replace(
+        base_settings, watch_ignored_mints=Settings().watch_ignored_mints
+    )  # ortamdaki WATCH_IGNORED_MINTS testi etkilemesin
+    monkeypatch.setattr(watcher_mod, "settings", defaults)
+    conn = make_db()
+    chain = base_chain()
+    run(chain, conn)
+    for w in WALLETS:
+        chain.address_signatures[w].insert(0, entry(f"usdt-{w[0]}", 1000))
+        chain.transactions[f"usdt-{w[0]}"] = inflow_tx(USDT, w)
+    tg = Tg()
+    sent = watch_loop(
+        adapter_for(chain), conn, once=True, threshold=3, telegram=tg, chain="solana"
+    )
+    assert chain.count("getTransaction") == 3  # işlemler açıldı, USDT olduğu için elendi
+    assert (sent, tg.sent) == (0, [])
     assert conn.execute("SELECT COUNT(*) FROM watch_inflows").fetchone()[0] == 0
 
 

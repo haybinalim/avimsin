@@ -1,9 +1,13 @@
 # Devir
 
-Son güncelleme: 2026-11-20
+Son güncelleme: 2026-12-24
 
 ## Açık işler
 
+- [ ] 2026-12-24 düzeltmelerini canlıya alma + eski `sol_tx_cache` satırlarının temizliği (kullanıcı onayı bekliyor). Canlıya almadan önce: canlı ortamda `WATCH_IGNORED_MINTS` tanımlıysa koddaki listeyi ezer; eski USDT adresini (`Es9vMFrajba…`) içermediğini kontrol et.
+- [ ] Sinyal karnesi: sinyal sonrası fiyat ölçümü; ardından gerçek swap/fiyat modeli kararı.
+- [ ] scan/filter/score önbelleği (`sol_tx_cache`) hâlâ sınırsız; coin başına yavaş büyür.
+- [ ] `client.unreadable` listesi yalnız cüzdan modunda temizleniyor (`src/avimsin/alerts/watcher.py:397-399`); sürekli coin modunda sınırsız büyüyebilir (eski sorun).
 - [ ] Robinhood Chain coinleri (0x0bd7…, 0x90a7…) yeniden filter/score bekliyor — Solana işi bitince.
 - [ ] Sıradaki Solana işi: kullanıcı belirleyecek.
 - [ ] MACCA (C5eGEXJZ…) 50/50 erken alıcı `ok` çıktı; elle kontrol et (fazla cömert olabilir).
@@ -20,6 +24,13 @@ Kasadaki 2026-11-16 notundan taşındı (o tarihten sonra kapanmış olabilir, d
 - [ ] Sürekli RPC arızası için Telegram uyarısı yok.
 - [ ] Telegram 1 saatten uzun kapalıysa bekleyen sinyal kaybolur.
 - [ ] Gerçek Telegram/RPC ile uçtan uca deneme yapılmadı.
+
+## Biten (2026-12-24)
+
+Henüz canlıya alınmadı.
+
+- Yok sayılan mint listesindeki USDT adresi yanlıştı (zincirde yok); düzeltildi. Canlıda 30 günde 230 sinyalin 28'i USDT içindi (2026-12-24 ölçümü: servis günlüğü). Aynı ayarı kullanan `avimsin-discover` da düzeldi.
+- İzleyici açtığı her işlemi `sol_tx_cache` tablosuna yazıyordu (canlı DB 33 günde 373 MB → 5,4 GB; 2026-12-24 ölçümü: DB dosya boyutu, başlangıç 21 Kasım yedeği). Artık bellekte, en çok 5000 girdili LRU önbellek kullanır; scan/filter/score kalıcı önbelleği kullanmaya devam eder.
 
 ## Biten (2026-11-20)
 

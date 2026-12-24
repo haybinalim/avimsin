@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS discovery_queue (
     metrics_json TEXT,
     PRIMARY KEY (coin, chain)
 );
--- Solana getTransaction önbelleği (salt-eklemeli): yalnız gereken alanlar; sonlanmış işlem değişmez.
+-- Solana getTransaction önbelleği (salt-eklemeli; scan/filter/score yazar, izleyici yazmaz): yalnız gereken alanlar; sonlanmış işlem değişmez.
 CREATE TABLE IF NOT EXISTS sol_tx_cache (
     signature TEXT PRIMARY KEY,
     body TEXT NOT NULL

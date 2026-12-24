@@ -23,7 +23,7 @@ import httpx
 
 from ..config import settings
 from ..collectors.transfers import ZERO_ADDRESS, TransferEvent, WalletTransfers
-from ..storage.tx_cache import TxCache, slim_transaction
+from ..storage.tx_cache import MemoryTxCache, TxCache, slim_transaction
 from .protocol import ChainClient  # noqa: F401 — adaptörün doldurduğu sözleşme
 from .rpc_pool import RpcPool, build_pool, is_plan_rejection, is_quota_body
 from .solana_addr import TOKEN_PROGRAMS, derive_ata, is_on_curve, pubkey_bytes
@@ -108,7 +108,7 @@ class SolanaClient:
         self._next_id = 0
         self._last_call: float | None = None
         self.min_interval = settings.solana_min_interval_seconds if min_interval is None else min_interval
-        self.tx_cache: TxCache | None = None
+        self.tx_cache: TxCache | MemoryTxCache | None = None
         self.unreadable: list[str] = []  # null kalıp atlanan işlem imzaları
         self.rate_limit_retries = rate_limit_retries
         self.rate_limit_wait = rate_limit_wait
@@ -265,7 +265,7 @@ class SolanaClient:
     def get_transaction(self, signature: str) -> dict | None:
         """İşlemi jsonParsed kodlamasıyla açar (token bakiyeleri owner'lı gelir).
 
-        Önbellek bağlıysa (attach_tx_cache) sonlanmış işlem bir kez indirilir ve
+        Önbellek bağlıysa (attach_tx_cache) önbellekteki işlem yeniden indirilmez ve
         yalnız gereken alanlar (slot, meta.err, token bakiyeleri, accountKeys) döner.
         """
         if self.tx_cache is not None:
@@ -413,9 +413,10 @@ class SolanaAdapter:
         self._client = client
         self._token_programs: dict[str, str] = {}
 
-    def attach_tx_cache(self, path: str) -> None:
-        """getTransaction önbelleğini ``path`` SQLite dosyasına bağlar (bkz. storage/tx_cache.py)."""
-        self._client.tx_cache = TxCache(path)
+    def attach_tx_cache(self, path: str | None) -> None:
+        """getTransaction önbelleği bağlar: ``path`` SQLite dosyası; None ise bellekte, sınırlı
+        (bkz. storage/tx_cache.py)."""
+        self._client.tx_cache = MemoryTxCache() if path is None else TxCache(path)
 
     def block_number(self) -> int:
         return self._client.get_slot()
