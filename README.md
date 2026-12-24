@@ -100,7 +100,10 @@ dayanır; eksik pencerede skorlar da eksik veriyle hesaplanmıştır. `avimsin-s
 **Solana izleme (varsayılan: cüzdan bazlı).** Her tur her smart wallet için
 `getSignaturesForAddress(until=<son imza>)` çağrılır; yalnız yeni imzaların işlemleri açılır
 (son 5000 işlem bellekte tutulur, veritabanına yazılmaz: hata alan cüzdan yeniden taranınca ya da
-aynı işlemde iki smart wallet olunca işlem yeniden indirilmez; yeniden başlatmada boşalır). Cüzdanın sahibi olduğu token bakiyesi artan (post − pre > 0) HER mint
+aynı işlemde iki smart wallet olunca işlem yeniden indirilmez; yeniden başlatmada ve ayrı `--once`
+çalıştırmaları arasında kalmaz). Bilinen sınır: coin modunda (`WATCH_SOLANA_MODE=coin`) tek turda 5000'den
+çok işlem açılıp tur hata alırsa tekrar denemede işlemler yeniden indirilir (veri kaybı yok, fazladan RPC
+çağrısı). Cüzdanın sahibi olduğu token bakiyesi artan (post − pre > 0) HER mint
 giriştir; coins tablosunda olması gerekmez, yani taranmamış yeni coinler de görülür. `meta.err`
 olan işlemler ile wSOL/USDC/USDT (`WATCH_IGNORED_MINTS`) sayılmaz. Cursor cüzdan başınadır
 (`watch_wallet_cursor`); ilk görülen cüzdanda geriye dönük tarama yoktur (cursor en yeni imzaya
